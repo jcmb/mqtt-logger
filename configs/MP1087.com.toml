@@ -1,0 +1,70 @@
+# Example mqtt-logger configuration.
+# Defaults: broker localhost:1883, cache_sec 300, topic rate_sec 0 (log everything).
+
+broker = "192.168.129.252"
+port = 1883
+log_dir = "/Users/gkirk/Downloads/MQTT_LOG"
+cache_sec = 300
+# tls = false
+# cert_dir = "~/.mqtt-logger/mqtt-certs"
+# tls_insecure = true
+
+[[topic]]
+topic = "MP1010/event/diag/gnss/info/primary"
+file = "gnss_primary_info.csv"
+# rate_sec = 0
+# fields = ["lat", "lon", "fix"]
+
+[[topic]]
+topic = "MP1010/event/diag/gnss/data/primary"
+file = "gnss_primary_data.csv"
+
+[[topic]]
+topic = "MP1010/event/diag/gnss/info/secondary"
+file = "gnss_secondary_info.csv"
+
+[[topic]]
+topic = "MP1010/event/diag/gnss/data/secondary"
+file = "gnss_secondary_data.csv"
+
+[[topic]]
+topic="MP1010/event/licensing/licenses"
+file = "licenses.csv"
+
+[[topic]]
+topic = "MP1010/event/operational/#"
+basefile = "operational"
+
+[[topic]]
+topic = "MP1010/event/cfg/#"
+basefile = "cfg"
+
+[[topic]]
+topic = "MP1010/devices/#"
+basefile = "devices"
+
+[[topic]]
+topic = "MP1010/event/sys/#"
+basefile = "sys"
+
+
+[[topic]]
+topic="MP1010/event/diag/net/service/status"
+file = "service_status.csv"
+
+[[topic]]
+topic="MP1010/event/diag/net/internet_capable"
+file = "internet_capable.csv"
+
+[[topic]]
+topic="MP1010/event/diag/net/connectivity"
+file = "net_connectivity.csv"
+
+[[topic]]
+topic="MP1010/event/diag/temperatures"
+file = "temperatures.csv"
+
+[[topic]]
+
+topic="MP1010/event/diag/cellular/#"
+basefile="cellular"

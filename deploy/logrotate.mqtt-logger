@@ -1,0 +1,15 @@
+/var/log/mqtt-logger/*.csv {
+    daily
+    rotate 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    # Default unit runs as root. If you set User=mqtt-logger in the service,
+    # change this to: create 0640 mqtt-logger mqtt-logger
+    create 0640 root root
+    sharedscripts
+    postrotate
+        /bin/kill -HUP $(cat /run/mqtt-logger/mqtt-logger.pid 2>/dev/null) 2>/dev/null || true
+    endscript
+}

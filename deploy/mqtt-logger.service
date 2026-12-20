@@ -1,0 +1,30 @@
+[Unit]
+Description=MQTT CSV logger
+After=network.target
+
+[Service]
+Type=simple
+
+# systemd creates these automatically when the service starts:
+#   /var/log/mqtt-logger
+#   /run/mqtt-logger
+#   /etc/mqtt-logger
+LogsDirectory=mqtt-logger
+RuntimeDirectory=mqtt-logger
+ConfigurationDirectory=mqtt-logger
+
+# Optional non-root hardening (requires the user to exist first):
+#   sudo cp deploy/sysusers.d/mqtt-logger.conf /etc/sysusers.d/
+#   sudo systemd-sysusers
+#   # or: sudo useradd -r -s /usr/sbin/nologin mqtt-logger
+# Then uncomment:
+# User=mqtt-logger
+# Group=mqtt-logger
+
+# Match log_dir in the TOML to LogsDirectory (/var/log/mqtt-logger).
+ExecStart=/usr/local/bin/mqtt-logger -config /etc/mqtt-logger/mqtt-logger.toml -pid-file /run/mqtt-logger/mqtt-logger.pid
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
