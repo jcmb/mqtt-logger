@@ -23,3 +23,12 @@ go.work.sum
 
 # env file
 .env
+/dist
+/dist
+.DS_Store
+/bin
+dist/mqtt-logger-linux-armv5
+dist/mqtt-logger-linux-arm64
+dist/mqtt-logger-linux-amd64
+dist/mqtt-logger-darwin-arm64
+dist/mqtt-logger-darwin-amd64

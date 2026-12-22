@@ -22,7 +22,7 @@ import (
 )
 
 // Set via: go build -ldflags "-X main.version=$(cat VERSION)"
-var version = "0.4.7"
+var version = "0.7.0"
 
 func main() {
 	os.Exit(run())
@@ -39,8 +39,9 @@ func run() int {
 		certDir     string
 		tlsInsecure = tlsInsecureFlag{}
 		pidFile     string
-		verbose     bool
-		showVersion bool
+		verbose         bool
+		adjustTimestamp bool
+		showVersion     bool
 	)
 
 	flag.StringVar(&configPath, "config", "mqtt-logger.toml", "path to TOML config")
@@ -54,6 +55,7 @@ func run() int {
 	flag.StringVar(&pidFile, "pid-file", "", "write PID to this path (for logrotate)")
 	flag.BoolVar(&verbose, "verbose", false, "verbose logging (connect attempts, per-topic subscribe)")
 	flag.BoolVar(&verbose, "v", false, "verbose logging (shorthand)")
+	flag.BoolVar(&adjustTimestamp, "adjust-timestamp", true, "write timestamps as HH:MM:SS.ss (local); invalid values kept as-is")
 	flag.BoolVar(&showVersion, "version", false, "print version and exit")
 	flag.Parse()
 
@@ -78,6 +80,15 @@ func run() int {
 	}
 	if cacheSec >= 0 {
 		cfg.CacheSec = cacheSec
+	}
+	adjustFlagSet := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "adjust-timestamp" {
+			adjustFlagSet = true
+		}
+	})
+	if adjustFlagSet {
+		cfg.AdjustTimestamp = adjustTimestamp
 	}
 	if useTLS {
 		cfg.TLS = true
@@ -104,7 +115,7 @@ func run() int {
 			cfg.Broker, cfg.Port, cfg.LogDir, cfg.CacheSec, cfg.TLS, len(cfg.Topics))
 	}
 
-	csvLogger, err := csvlog.New(cfg.LogDir, appLog)
+	csvLogger, err := csvlog.New(cfg.LogDir, appLog, cfg.AdjustTimestamp)
 	if err != nil {
 		appLog.Printf("error: %v", err)
 		return 1
@@ -116,7 +127,7 @@ func run() int {
 	topics := make([]string, 0, len(cfg.Topics))
 	for _, t := range cfg.Topics {
 		if !t.UsesWildcard() {
-			if err := csvLogger.Register(t.Topic, t.File, t.Fields, t.IncludeRefID); err != nil {
+			if err := csvLogger.Register(t.Topic, t.File, t.Fields, t.IncludeRefID, t.IncludeDeviceID); err != nil {
 				appLog.Printf("error: %v", err)
 				return 1
 			}
@@ -125,11 +136,11 @@ func run() int {
 		topics = append(topics, t.Topic)
 		if verbose {
 			if t.UsesWildcard() {
-				appLog.Printf("topic %q -> basefile %q (rate_sec=%d fields=%v include_refid=%v)",
-					t.Topic, t.BaseFile, t.RateSec, t.Fields, t.IncludeRefID)
+				appLog.Printf("topic %q -> basefile %q (rate_sec=%d fields=%v include_refid=%v include_deviceid=%v)",
+					t.Topic, t.BaseFile, t.RateSec, t.Fields, t.IncludeRefID, t.IncludeDeviceID)
 			} else {
-				appLog.Printf("topic %q -> %s (rate_sec=%d fields=%v include_refid=%v)",
-					t.Topic, t.File, t.RateSec, t.Fields, t.IncludeRefID)
+				appLog.Printf("topic %q -> %s (rate_sec=%d fields=%v include_refid=%v include_deviceid=%v)",
+					t.Topic, t.File, t.RateSec, t.Fields, t.IncludeRefID, t.IncludeDeviceID)
 			}
 		}
 	}
@@ -161,7 +172,7 @@ func run() int {
 			file := sub.File
 			if sub.UsesWildcard() {
 				file = config.WildcardCSVFile(sub.BaseFile, sub.Topic, topic)
-				if err := csvLogger.Register(topic, file, sub.Fields, sub.IncludeRefID); err != nil {
+				if err := csvLogger.Register(topic, file, sub.Fields, sub.IncludeRefID, sub.IncludeDeviceID); err != nil {
 					appLog.Printf("error: topic %q file %q: %v", topic, file, err)
 					return
 				}

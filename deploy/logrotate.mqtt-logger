@@ -1,6 +1,9 @@
+# Active files are hourly, e.g. gnss_status-20261221-15.csv.
+# Keep ~3 days (72 hours) of compressed history.
 /var/log/mqtt-logger/*.csv {
-    daily
-    rotate 14
+    hourly
+    rotate 72
+    maxage 3
     missingok
     notifempty
     compress

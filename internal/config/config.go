@@ -18,14 +18,15 @@ const (
 
 // Config is the top-level mqtt-logger configuration.
 type Config struct {
-	Broker      string        `toml:"broker"`
-	Port        int           `toml:"port"`
-	LogDir      string        `toml:"log_dir"`
-	CacheSec    int           `toml:"cache_sec"`
-	TLS         bool          `toml:"tls"`
-	CertDir     string        `toml:"cert_dir"`
-	TLSInsecure *bool         `toml:"tls_insecure"`
-	Topics      []TopicConfig `toml:"topic"`
+	Broker           string        `toml:"broker"`
+	Port             int           `toml:"port"`
+	LogDir           string        `toml:"log_dir"`
+	CacheSec         int           `toml:"cache_sec"`
+	AdjustTimestamp  bool          `toml:"adjust_timestamp"` // default true; HH:MM:SS.ss
+	TLS              bool          `toml:"tls"`
+	CertDir          string        `toml:"cert_dir"`
+	TLSInsecure      *bool         `toml:"tls_insecure"`
+	Topics           []TopicConfig `toml:"topic"`
 }
 
 // TopicConfig describes one MQTT subscription and its CSV destination.
@@ -36,17 +37,19 @@ type TopicConfig struct {
 	File     string   `toml:"file"`
 	BaseFile string   `toml:"basefile"`
 	RateSec  int      `toml:"rate_sec"`
-	Fields       []string `toml:"fields"`
-	IncludeRefID bool     `toml:"include_refid"` // default false; auto mode drops refId
+	Fields          []string `toml:"fields"`
+	IncludeRefID    bool     `toml:"include_refid"`    // default false; auto mode drops refId
+	IncludeDeviceID bool     `toml:"include_deviceid"` // default false; auto mode drops deviceId
 }
 
 // Defaults returns a Config with built-in defaults (no topics).
 func Defaults() Config {
 	return Config{
-		Broker:   DefaultBroker,
-		Port:     DefaultPort,
-		LogDir:   DefaultLogDir,
-		CacheSec: DefaultCacheSec,
+		Broker:          DefaultBroker,
+		Port:            DefaultPort,
+		LogDir:          DefaultLogDir,
+		CacheSec:        DefaultCacheSec,
+		AdjustTimestamp: true,
 	}
 }
 

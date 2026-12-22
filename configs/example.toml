@@ -5,6 +5,7 @@ broker = "localhost"
 port = 1883
 log_dir = "/var/log/mqtt-logger"
 cache_sec = 300
+adjust_timestamp = true   # HH:MM:SS.ss (local); invalid values left as-is
 # tls = false
 # cert_dir = "~/.mqtt-logger/mqtt-certs"
 # tls_insecure = true
@@ -12,9 +13,11 @@ cache_sec = 300
 [[topic]]
 topic = "mp1010/event/gnss/status"
 file = "gnss_status.csv"
+# On disk this becomes gnss_status-YYYYMMDD-HH.csv (local); new file each hour.
 # rate_sec = 0
 # fields = ["lat", "lon", "fix"]
-# include_refid = false   # default: omit refId in auto mode
+# include_refid = false      # default: omit refId in auto mode
+# include_deviceid = false   # default: omit deviceId in auto mode
 
 [[topic]]
 topic = "mp1010/event/cellular/oper"
